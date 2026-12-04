@@ -1,0 +1,75 @@
+name: RecoMe encode
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "7 */6 * * *"
+
+concurrency:
+  group: recome-encode
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  encode:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    env:
+      RECOME_WORK_DIR: ${{ github.workspace }}/work
+      RECOME_TIME_BUDGET_MIN: "330"
+      RECOME_SITE_USER: ${{ secrets.RECOME_SITE_USER }}
+      RECOME_SITE_PASS: ${{ secrets.RECOME_SITE_PASS }}
+      RECOME_SITE_SESSION: ${{ secrets.RECOME_SITE_SESSION }}
+      RECOME_SITE_URL: ${{ secrets.RECOME_SITE_URL }}
+      RECOME_DIRECTORY_URL: ${{ secrets.RECOME_DIRECTORY_URL }}
+      RECOME_HOSTS: ${{ secrets.RECOME_HOSTS }}
+      RECOME_SSH_KEY: ${{ secrets.RECOME_SSH_KEY }}
+      RECOME_SSH_TARGET: ${{ secrets.RECOME_SSH_TARGET }}
+      RECOME_REMOTE_PHP: ${{ secrets.RECOME_REMOTE_PHP }}
+      RECOME_SUDO_USER: ${{ secrets.RECOME_SUDO_USER }}
+      RECOME_LANGUAGE: ${{ secrets.RECOME_LANGUAGE }}
+    steps:
+      - name: Encadenar siguiente ejecucion
+        if: vars.RECOME_CHAIN != 'off'
+        env:
+          DISPATCH_TOKEN: ${{ secrets.DISPATCH_TOKEN }}
+        run: |
+          curl -sS -f -X POST \
+            -H "Authorization: Bearer $DISPATCH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/workflows/recome.yml/dispatches" \
+            -d '{"ref":"main"}'
+
+      - uses: actions/checkout@v4
+
+      - name: Descargar codigo privado
+        env:
+          CODE_REPO_TOKEN: ${{ secrets.CODE_REPO_TOKEN }}
+        run: |
+          git clone --depth 1 "https://x-access-token:${CODE_REPO_TOKEN}@github.com/Kris09Abel/recome-worker.git" code
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: ffmpeg
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends ffmpeg
+
+      - name: Dependencias
+        run: python -m pip install -q -r code/requirements.txt
+
+      - name: Estado entre ejecuciones
+        uses: actions/cache@v4
+        with:
+          path: |
+            work/state
+            work/cache
+          key: recome-${{ github.run_id }}
+          restore-keys: recome-
+
+      - name: Pipeline
+        run: python code/main.py
