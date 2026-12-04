@@ -1,0 +1,31 @@
+name: Monitor probe
+
+on: workflow_dispatch
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Pipeline
+        run: |
+          echo "[00:00:00] === Directorio ==="
+          echo "[00:00:01] Directorio actualizado: 10 animes, 1 recientes"
+          echo "[00:00:01] === Panel ==="
+          echo "[00:00:02] Panel de OK"
+          echo "[00:00:03] Estrenos de la portada: 1"
+          echo "[00:00:03]   Prueba · E01 (2026)"
+          echo "[00:00:04] Cola: 3 candidatos (1 de hoy, 2 de 48 h, 1 de catalogo)"
+          echo "[00:00:05] === Prueba · E01 · Sub ==="
+          echo "[00:00:06] Remux 1080p (sin recodificar)"
+          echo "[00:00:07] Uqload: 1080p listo"
+          echo "[00:00:08] Subiendo 720p a Uqload..."
+          echo "[00:00:09] Uqload: 720p listo"
+          echo "[00:00:10] Prueba · E01 · Sub: publicado en 2 fila(s)"
+          echo "[00:00:10] Panel: 2 fila(s) en Prueba E01"
+          printf '%s' '{"startedAt":"2026-12-04T05:00:00Z","finishedAt":"2026-12-04T05:00:10Z","published":[{"canonicalId":1,"episode":1,"title":"Prueba","language":"Sub","reason":"estreno de hoy","heights":[1080,720],"hosts":["uqload"]}],"skipped":[],"failed":[],"remaining":2,"notes":["prueba de monitor"]}' > report.json
+
+      - name: Guardar reporte
+        uses: actions/upload-artifact@v4
+        with:
+          name: recome-report
+          path: report.json
