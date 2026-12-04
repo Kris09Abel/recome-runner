@@ -13,6 +13,9 @@ viven en GitHub Secrets, nunca en el repo.
 - Presupuesto interno del pipeline: 330 min (< 6 h del runner).
 - `work/state` y `work/cache` se conservan con `actions/cache`.
 - Runner estandar gratis para repos publicos.
+- Al cerrar cada tanda se sube `report.json` como artefacto `recome-report` para el
+  Monitor de la app (la API de GitHub no entrega el log en vivo: durante el run el
+  Monitor muestra el estado y los pasos; al terminar, el log y el reporte).
 
 ## Parar
 

@@ -73,3 +73,12 @@ jobs:
 
       - name: Pipeline
         run: python code/main.py
+
+      - name: Publicar reporte del monitor
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: recome-report
+          path: work/report.json
+          if-no-files-found: ignore
+          retention-days: 14
